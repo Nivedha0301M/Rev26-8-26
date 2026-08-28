@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 30:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"Vice Admiral Ajay Kochhar has assumed charge as the 48th Vice Chief of the Naval Staff (VCNS) of the Indian Navy (IN). Whom did he succeed in this position?", options:["Vice Admiral Vineet McCarty","Vice Admiral Dinesh K. Tripathi","Vice Admiral Sanjay Vatsayan","Vice Admiral Sanjay Arora"], answer:2},
+
+{q:"Vice Admiral Ajay Kochhar, who was serving as Commander-in-Chief (CoC), Andaman and Nicobar (A&N), assumed charge as the 48th Vice Chief of the Naval Staff (VCNS). Which combination correctly represents his major awards mentioned in the given information?", options:["Nau Sena Medal (NM), Ati Vishisht Seva Medal (AVSM) in 2022 and Param Vishisht Seva Medal (PVSM) in 2026","Nau Sena Medal (NM), Param Vishisht Seva Medal (PVSM) in 2022 and Ati Vishisht Seva Medal (AVSM) in 2026","Ati Vishisht Seva Medal (AVSM) in 2022 and Param Vishisht Seva Medal (PVSM) in 2025, without the Nau Sena Medal","Nau Sena Medal (NM), Ati Vishisht Seva Medal (AVSM) in 2021 and Param Vishisht Seva Medal (PVSM) in 2026"], answer:0},
+
+{q:"Brajesh Singh assumed charge as the Managing Director & Chief Executive Officer (MD & CEO) of Canara Bank. Whom did he succeed as the head of the bank?", options:["M. Nagaraju","K. Satyanarayana Raju","Rahul Singh","Parminder Chopra"], answer:1},
+
+{q:"Which of the following correctly matches Canara Bank with its historical and organisational details provided in the given information?", options:["Established in 1906 – Founder Ammembal Subba Rao Pai – Headquarters Bengaluru – Nationalized in 1969","Established in 1906 – Founder Ammembal Subba Rao Pai – Headquarters Mumbai – Nationalized in 1969","Established in 1919 – Founder Ammembal Subba Rao Pai – Headquarters Bengaluru – Nationalized in 1969","Established in 1906 – Founder K. Satyanarayana Raju – Headquarters Bengaluru – Nationalized in 1969"], answer:0},
+
+{q:"Sanjay Lohiya assumed charge as Secretary of the Department of Financial Services (DFS) under the Ministry of Finance. Whom did he succeed in this position?", options:["Tarun Kapoor","M. Nagaraju","K. Satyanarayana Raju","Rahul Singh"], answer:1},
+
+{q:"The Department of Financial Services (DFS), under the Ministry of Finance, is responsible for several important areas of India’s financial system. Which of the following correctly identifies these responsibilities?", options:["Banking, insurance, pension reforms and financial inclusion","Banking, taxation, monetary policy and foreign exchange management","Insurance, securities regulation, taxation and industrial licensing","Pension reforms, monetary policy, banking supervision and customs administration"], answer:0},
+
+{q:"Vice Admiral Vineet McCarty assumed charge as the 20th Commander-in-Chief of the Andaman & Nicobar Command (ANC). Whom did he succeed in this position?", options:["Vice Admiral Ajay Kochhar","Vice Admiral Sanjay Vatsayan","Dinesh K. Tripathi","Sanjay Lohiya"], answer:2},
+
+{q:"The Andaman & Nicobar Command (ANC), headquartered at Port Blair, is significant in India’s defence structure. Which statement correctly describes the command?", options:["It is India’s first and only Tri-Service Command and comes under the Ministry of Defence","It is India’s second Tri-Service Command and comes under the Ministry of Home Affairs","It is India’s first Joint Services Command and comes under the Ministry of External Affairs","It is India’s only naval command and comes under the Ministry of Defence"], answer:0},
+
+{q:"Maj Gen Rachel Thomas assumed appointment as Additional Director General (ADG) of the Military Nursing Service (MNS). Which of the following correctly identifies the establishment year and headquarters of the Military Nursing Service?", options:["Established in 1888 – Headquarters New Delhi","Established in 1901 – Headquarters Mumbai","Established in 1888 – Headquarters Bengaluru","Established in 1892 – Headquarters New Delhi"], answer:0},
+
+{q:"Justice Meenakshi Madan Rai was appointed as the Chief Justice of which High Court by the President of India, according to the given information?", options:["Karnataka High Court","Patna High Court","Delhi High Court","Gauhati High Court"], answer:1},
+
+{q:"The Patna High Court, whose Chief Justice is stated to have been appointed as Justice Meenakshi Madan Rai in the given information, was established in which year and has jurisdiction over which state?", options:["1916 – Bihar","1916 – Jharkhand","1920 – Bihar","1912 – Bihar"], answer:0},
+
+{q:"Shri Packirisamy was appointed as Chairman and Managing Director (CMD) of Power Finance Corporation (PFC), succeeding Parminder Chopra. Which ministry does PFC operate under according to the given information?", options:["Ministry of Finance","Ministry of Heavy Industries","Ministry of Power","Ministry of Corporate Affairs"], answer:2},
+
+{q:"Power Finance Corporation (PFC) is described as a Maharatna Central Public Sector Enterprise (CPSE). Which of the following correctly identifies its establishment year, headquarters and primary role?", options:["1986 – New Delhi – Infrastructure financing for power sector projects","1986 – Mumbai – Infrastructure financing for banking and insurance projects","1978 – New Delhi – Infrastructure financing for power sector projects","1986 – Bengaluru – Financing of renewable-energy startups only"], answer:0},
+
+{q:"D. K. Shivakumar took oath as the 34th Chief Minister of Karnataka on 3 June 2026 in Bengaluru. Who administered the oath to him?", options:["The President of India","The Governor of Karnataka, Thaawarchand Gehlot","The Chief Justice of Karnataka High Court","The Union Home Minister"], answer:1},
+
+{q:"D. K. Shivakumar took oath as Karnataka Chief Minister at the Glass House of Lok Bhavan in Bengaluru. Which of the following correctly identifies the state’s formation day and capital mentioned in the given information?", options:["1 November 1956 – Bengaluru","1 November 1956 – Mysuru","1 December 1956 – Bengaluru","1 November 1957 – Bengaluru"], answer:0},
+
+{q:"Lokhande Prashant Sitaram was appointed as the Chairperson of the Central Board of Secondary Education (CBSE). Whom did he succeed as Chairperson?", options:["Tarun Kapoor","Rahul Singh","Sanjay Lohiya","K. Satyanarayana Raju"], answer:1},
+
+{q:"The Central Board of Secondary Education (CBSE), under the Ministry of Education, was established in 1929 and is headquartered in New Delhi. Which of the following correctly identifies its parent ministry?", options:["Ministry of Finance","Ministry of Home Affairs","Ministry of Education","Ministry of Youth Affairs and Sports"], answer:2},
+
+{q:"The Appointments Committee of the Cabinet (ACC) approved a one-year extension of Tarun Kapoor’s tenure as Advisor to the Prime Minister. Who heads the Appointments Committee of the Cabinet (ACC) according to the given information?", options:["Union Home Minister","Cabinet Secretary","President of India","Prime Minister of India"], answer:3},
+
+{q:"Which of the following combinations correctly matches the appointment with the person who was succeeded or replaced, based on the given current affairs?", options:["Brajesh Singh – M. Nagaraju; Sanjay Lohiya – K. Satyanarayana Raju; Vineet McCarty – Dinesh K. Tripathi","Brajesh Singh – K. Satyanarayana Raju; Sanjay Lohiya – M. Nagaraju; Vineet McCarty – Dinesh K. Tripathi","Brajesh Singh – Rahul Singh; Sanjay Lohiya – M. Nagaraju; Vineet McCarty – Sanjay Vatsayan","Brajesh Singh – Parminder Chopra; Sanjay Lohiya – Rahul Singh; Vineet McCarty – Dinesh K. Tripathi"], answer:1},
+
+{q:"The Union Cabinet approved a ₹9,585-crore vehicle replacement scheme to reduce air pollution in Delhi-NCR. Which of the following correctly describes the coverage and vehicle categories under the scheme?", options:["Around 2.07 lakh vehicle owners, covering 1.91 lakh trucks and 16,329 buses","Around 2.07 lakh vehicle owners, covering 1.91 lakh buses and 16,329 trucks","Around 1.91 lakh vehicle owners, covering 2.07 lakh trucks and 16,329 buses","Around 2.07 lakh vehicle owners, covering 1.85 lakh trucks and 22,000 buses"], answer:0},
+
+{q:"Under the ₹9,585-crore Delhi-NCR vehicle replacement scheme, BS-IV and older vehicles are to be replaced with which of the following alternatives, while vehicle owners may also receive interest subsidy, fuel vouchers, tax concessions and manufacturer discounts?", options:["BS-V vehicles or hybrid vehicles","BS-VI-compliant vehicles or Electric Vehicles (EVs)","BS-VI vehicles only, without any EV component","Electric Vehicles (EVs) only, without BS-VI replacement"], answer:1},
+
+{q:"The Cabinet-approved Delhi-NCR Clean Mobility and Air Pollution Reduction Scheme will provide several financial incentives. Which combination correctly represents the interest subvention, fuel voucher limit and manufacturer discount mentioned in the scheme?", options:["4% interest subvention for 5 years, fuel vouchers up to ₹4,000 monthly and 6% OEM discount","5% interest subvention for 3 years, fuel vouchers up to ₹4,800 monthly and 8% OEM discount","5% interest subvention for 5 years, fuel vouchers up to ₹4,800 monthly and 8% OEM discount","8% interest subvention for 5 years, fuel vouchers up to ₹5,000 monthly and 5% OEM discount"], answer:2},
+
+{q:"The ₹10,000-crore Aviation Turbine Fuel (ATF) Price Stabilisation Support Scheme was approved by the Union Cabinet chaired by Prime Minister Narendra Modi. What is the key mechanism through which support will be provided to address ATF price volatility?", options:["Direct cash transfers to passengers using domestic flights","Interest-free advances to Oil Marketing Companies (OMCs)","Interest-bearing loans directly to foreign airlines","Tax refunds directly to aircraft manufacturers"], answer:1},
+
+{q:"Under the Aviation Turbine Fuel (ATF) Price Stabilisation Support Scheme, ATF prices reportedly increased sharply from ₹60.50 per litre in March 2026 to what level in May 2026, creating pressure on airline operating costs?", options:["₹122 per litre","₹132 per litre","₹142 per litre","₹152 per litre"], answer:2},
+
+{q:"The Cabinet-approved Aviation Turbine Fuel (ATF) Price Stabilisation Support Scheme is available to eligible Indian carriers. Which of the following correctly describes its duration and applicability?", options:["Valid for 24 months and available only for domestic operations","Valid for 36 months with annual review and available to Indian carriers for domestic and international operations","Valid for 48 months with biennial review and available to all foreign and Indian carriers","Valid for 36 months without annual review and available only to domestic scheduled airlines"], answer:1},
+
+{q:"The Delhi-NCR Clean Mobility and Air Pollution Reduction Scheme is being implemented under the National Capital Region Planning Board (NCRPB). Which statement correctly identifies the administrative details of NCRPB?", options:["Established in 1985, headquartered in New Delhi and under the Ministry of Housing & Urban Affairs","Established in 1985, headquartered in Gurugram and under the Ministry of Road Transport & Highways","Established in 1991, headquartered in New Delhi and under the Ministry of Environment, Forest and Climate Change","Established in 1985, headquartered in Noida and under the Ministry of Heavy Industries"], answer:0},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved widening of the Armoor–Jagtial–Mancherial section of NH-63 and the Jagtial–Karimnagar section of NH-563 in Telangana. What are the total length and estimated cost of this project?", options:["190.76 km and ₹7,597.16 crore","180.76 km and ₹7,597.16 crore","190.76 km and ₹7,759.16 crore","143.529 km and ₹3,936.05 crore"], answer:0},
+
+{q:"The NH-63 and NH-563 widening project in Telangana will use which financing/construction modes and will connect how many Economic Nodes, Social Nodes and Logistic Nodes?", options:["BOT (Toll) only; 5 Economic Nodes, 7 Social Nodes and 10 Logistic Nodes","Hybrid Annuity Model (HAM) and BOT (Toll); 5 Economic Nodes, 7 Social Nodes and 10 Logistic Nodes","HAM only; 7 Economic Nodes, 5 Social Nodes and 10 Logistic Nodes","BOT (Toll) and EPC; 5 Economic Nodes, 10 Social Nodes and 7 Logistic Nodes"], answer:1},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved the four-laning of the Khagaria–Purnea section of NH-31 and NH-231 in Bihar. Which combination correctly states the length, cost and construction mode?", options:["143.529 km, ₹3,936.05 crore and BOT (Toll)","143.529 km, ₹3,693.05 crore and Hybrid Annuity Model (HAM)","160.18 km, ₹8,300.79 crore and BOT (Toll)","190.76 km, ₹7,597.16 crore and BOT (Toll)"], answer:0},
+
+{q:"The Bihar highway project involving NH-31 and NH-231 includes a 6.729-km Greenfield Bypass. Which city is specifically associated with this bypass?", options:["Khagaria","Bhagalpur","Purnea","Katihar"], answer:2},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved construction of a new coastal highway from Rameshwar to Paradeep in Odisha. Which of the following correctly states the project length, cost and mode?", options:["160.18 km, ₹8,300.79 crore and Hybrid Annuity Model (HAM)","160.18 km, ₹7,597.16 crore and BOT (Toll)","143.529 km, ₹8,300.79 crore and BOT (Toll)","190.76 km, ₹8,300.79 crore and Hybrid Annuity Model (HAM)"], answer:0},
+
+{q:"The new coastal highway from Rameshwar to Paradeep in Odisha will cover several districts and connect economic and logistics nodes. Which combination is correct?", options:["Khurda, Puri, Kendrapada and Jagatsinghpur; 9 Economic Nodes and 5 Logistic Nodes","Khurda, Puri, Cuttack and Balasore; 5 Economic Nodes and 9 Logistic Nodes","Puri, Kendrapada, Ganjam and Jagatsinghpur; 9 Economic Nodes and 5 Logistic Nodes","Khurda, Cuttack, Kendrapada and Jagatsinghpur; 10 Economic Nodes and 5 Logistic Nodes"], answer:0},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved projects worth about ₹2,533 crore for Central Government office and residential campuses in Amaravati, Andhra Pradesh. Which two accommodation projects are included?", options:["General Pool Office Accommodation (GPOA) and Central Government Housing Scheme (CGHS)","Central Government General Pool Office Accommodation (CGGPOA) and General Pool Residential Accommodation (GPRA)","General Pool Residential Accommodation (GPRA) and Central Secretariat Office Accommodation (CSOA)","Central Government Office Complex (CGOC) and General Pool Residential Scheme (GPRS)"], answer:1},
+
+{q:"Under the Amaravati Central Government campus projects, the Central Government General Pool Office Accommodation (CGGPOA) project and General Pool Residential Accommodation (GPRA) project have separate areas and costs. Which combination is correct?", options:["CGGPOA – 5.53 acres – ₹1,299.08 crore; GPRA – 17 acres – ₹1,234.91 crore","CGGPOA – 17 acres – ₹1,234.91 crore; GPRA – 5.53 acres – ₹1,299.08 crore","CGGPOA – 5.53 acres – ₹1,234.91 crore; GPRA – 17 acres – ₹1,299.08 crore","CGGPOA – 17 acres – ₹1,299.08 crore; GPRA – 5.53 acres – ₹1,234.91 crore"], answer:0},
+
+{q:"The Union Cabinet approved an additional investment commitment of ₹30,000 crore in the National Investment and Infrastructure Fund (NIIF), taking the Government of India’s total commitment to what amount?", options:["₹45,000 crore","₹50,000 crore","₹60,000 crore","₹75,000 crore"], answer:2},
+
+{q:"The National Investment and Infrastructure Fund (NIIF), established in 2015 and headquartered in Mumbai, will use the additional investment commitment primarily to set up which initiative?", options:["NIIF’s second infrastructure-focused fund","A dedicated semiconductor manufacturing fund","A new urban transport financing corporation","A sovereign agricultural infrastructure fund"], answer:0},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved two major highway projects involving Delhi and Uttar Pradesh with a combined investment of ₹14,114.81 crore. Which of the following correctly identifies the two components?", options:["₹6,969.67 crore six-lane tunnel in Delhi and ₹7,145.14 crore greenfield highway corridor in Uttar Pradesh","₹7,145.14 crore six-lane tunnel in Delhi and ₹6,969.67 crore greenfield highway corridor in Uttar Pradesh","₹6,969.67 crore greenfield corridor in Delhi and ₹7,145.14 crore tunnel project in Uttar Pradesh","₹7,597.16 crore tunnel in Delhi and ₹6,517.65 crore greenfield corridor in Uttar Pradesh"], answer:0},
+
+{q:"The Union Cabinet approved Semicon 2.0, a new semiconductor incentive programme aimed at strengthening India’s semiconductor design and manufacturing ecosystem. What is the approved outlay and which of the following represents its pillars?", options:["₹1.27 lakh crore; Design, Machines & Materials, More Fabs, ATMP/OSAT, R&D and Talent Development","₹1.17 lakh crore; Design, More Fabs, EV Manufacturing, R&D, Logistics and Skill Development","₹1.27 lakh crore; Fabs, Telecom, Defence Manufacturing, ATMP/OSAT, Exports and Banking","₹1.64 lakh crore; Design, Machines & Materials, More Fabs, ATMP/OSAT, R&D and Talent Development"], answer:0},
+
+{q:"Under ISM 1.0, the Government of India had approved 12 semiconductor manufacturing projects with cumulative investment exceeding ₹1.64 lakh crore. How does Semicon 2.0 differ in its stated objective?", options:["It focuses exclusively on importing semiconductor equipment at lower prices","It aims to develop India’s semiconductor design and manufacturing ecosystem through six major pillars","It focuses only on semiconductor exports without supporting domestic manufacturing","It replaces all existing semiconductor projects with a single government-owned fabrication facility"], answer:1},
+
+{q:"The Union Cabinet, chaired by Prime Minister Narendra Modi, approved the Mobile Phone Manufacturing Scheme (MPMS) with an outlay of ₹62,500 crore. What is the implementation period and the primary objective of this scheme?", options:["FY 2026-27 to FY 2030-31 – to strengthen domestic mobile manufacturing, increase value addition and boost exports","FY 2025-26 to FY 2029-30 – to promote only mobile phone imports and retail distribution","FY 2026-27 to FY 2031-32 – to establish government-owned mobile manufacturing units","FY 2027-28 to FY 2031-32 – to focus exclusively on semiconductor fabrication"], answer:0},
+
+{q:"Under the Mobile Phone Manufacturing Scheme (MPMS), eligible manufacturers will receive sales-linked incentives and additional incentives for specific activities. Which combination correctly represents these incentives?", options:["2.25%–5% on eligible sales, additional 1.5% for domestic component sourcing and 3% for design & R&D of Indian brands","2%–4% on eligible sales, additional 2% for domestic sourcing and 3% for exports","2.25%–5% on eligible sales, additional 3% for domestic component sourcing and 1.5% for Indian-brand R&D","5% fixed incentive on sales, additional 1.5% for exports and 2% for component sourcing"], answer:0},
+
+{q:"The Mobile Phone Manufacturing Scheme (MPMS) is intended to replace which earlier Production Linked Incentive (PLI) scheme that ended on 31 March 2026?", options:["PLI Scheme for Large Scale Electronics Manufacturing (PLI-LSEM)","PLI Scheme for Semiconductor Manufacturing (PLI-SEM)","PLI Scheme for Electronic Components Manufacturing (PLI-ECM)","PLI Scheme for Digital Devices Manufacturing (PLI-DDM)"], answer:0},
+
+{q:"The Mobile Phone Manufacturing Scheme (MPMS) has set ambitious production and export targets. Which combination correctly matches the targets mentioned under the scheme?", options:["₹39 lakh crore cumulative production, ₹15 lakh crore exports and around 60,000 direct jobs","₹35 lakh crore cumulative production, ₹15 lakh crore exports and around 75,000 direct jobs","₹39 lakh crore cumulative production, ₹12 lakh crore exports and around 60,000 direct jobs","₹45 lakh crore cumulative production, ₹18 lakh crore exports and around 1 lakh direct jobs"], answer:0},
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved the National Investment Policy for Urea-2026 for Atmanirbhar Bharat (NIPU-2026). What is the principal production-related objective of this policy?", options:["To create an estimated 1 crore MT of additional urea production capacity through new gas-based manufacturing units","To create 50 lakh MT of additional urea capacity through coal-based manufacturing units","To increase fertiliser imports by 1 crore MT annually through public-sector companies","To replace all existing urea plants with renewable-energy-based units by FY2031"], answer:0},
+
+{q:"The Cabinet approved the Bharat Audyogik Vikas Yojana Rasayan (BHAVYA-Rasayan) Scheme for establishing three dedicated Chemical Parks. What is the total financial outlay and duration of the scheme?", options:["₹3,030 crore for five years, from FY 2026-27 to FY 2030-31","₹3,000 crore for five years, from FY 2025-26 to FY 2029-30","₹3,030 crore for four years, from FY 2026-27 to FY 2029-30","₹3,500 crore for six years, from FY 2026-27 to FY 2031-32"], answer:0},
+
+{q:"Under the Bharat Audyogik Vikas Yojana Rasayan (BHAVYA-Rasayan) Scheme, the Central Government will support each Chemical Park subject to certain conditions. Which statement is correct?", options:["Centre provides up to ₹1,000 crore per park, subject to a minimum ₹500 crore contribution by the State Government","Centre provides up to ₹500 crore per park, subject to a minimum ₹1,000 crore contribution by the State Government","Centre provides ₹1,000 crore per park without requiring any State contribution","Centre provides up to ₹1,500 crore per park, subject to a minimum ₹250 crore State contribution"], answer:0},
+
+{q:"The BHAVYA-Rasayan Scheme requires each proposed Chemical Park to have a specified minimum land area. Which of the following correctly states the requirement?", options:["At least 8 sq. km or 2,000 acres of contiguous, encumbrance-free land","At least 5 sq. km or 1,500 acres of fragmented government land","At least 10 sq. km or 2,500 acres of contiguous private land","At least 6 sq. km or 1,000 acres of encumbrance-free land"], answer:0},
+
+{q:"The Cabinet also approved the 3rd and 4th railway lines of the Ballari–Guntakal section across Karnataka and Andhra Pradesh. Which combination correctly describes this project?", options:["About ₹1,264 crore, approximately 46 km, with additional freight capacity of 16.22 MTPA","About ₹1,624 crore, approximately 64 km, with additional freight capacity of 12.26 MTPA","About ₹1,264 crore, approximately 64 km, with additional freight capacity of 16.22 MTPA","About ₹1,426 crore, approximately 46 km, with additional freight capacity of 12.62 MTPA"], answer:0},
+
+{q:"The expanded Khelo India Scheme and enhanced assistance to National Sports Federations (ANSFs) were approved with a total financial outlay of ₹36,441 crore. What is the implementation period?", options:["FY 2026-27 to FY 2030-31","FY 2025-26 to FY 2029-30","FY 2026-27 to FY 2031-32","FY 2027-28 to FY 2031-32"], answer:0},
+
+{q:"The expanded Khelo India Scheme introduces initiatives aimed at identifying talent early and integrating sports with education. Which pair correctly identifies these initiatives and their purposes?", options:["Khelo India Feeder Schools (KIFS) – early talent identification; Khelo India Utkrishta Vidyalayas (KIUV) – integration of sports with education","Khelo India Feeder Schools (KIFS) – sports infrastructure financing; KIUV – selection of Olympic athletes","KIFS – international athlete exchange; KIUV – development of professional sports leagues","KIFS – coaching accreditation; KIUV – sports federation funding"], answer:0},
+
+{q:"The Union Cabinet approved the ₹84,084-crore Samudra Manthan scheme, officially known as the National Offshore Exploration (NOE) scheme. What is its primary objective?", options:["To boost offshore oil and gas exploration and strengthen India’s energy security","To develop only offshore wind-energy projects and reduce dependence on petroleum","To establish new coastal ports for increasing petroleum imports","To provide subsidies exclusively to private oil-refining companies"], answer:0},
+
+{q:"The National Offshore Exploration (NOE) scheme, known as Samudra Manthan, seeks to increase India’s annual domestic oil and gas production and hydrocarbon resource base. Which target combination is correct?", options:["Oil and gas production: 62 MMTOE to 80 MMTOE; resource base: 1,600 MMTOE to 2,200 MMTOE","Oil and gas production: 60 MMTOE to 75 MMTOE; resource base: 1,500 MMTOE to 2,000 MMTOE","Oil and gas production: 62 MMTOE to 90 MMTOE; resource base: 1,600 MMTOE to 2,500 MMTOE","Oil and gas production: 65 MMTOE to 80 MMTOE; resource base: 1,800 MMTOE to 2,200 MMTOE"], answer:0},
+
+{q:"The Pradhan Mantri Surya Sarovar Yojana (PM-SSY), under the Ministry of New and Renewable Energy (MNRE), was approved for developing Floating Solar Photovoltaic (FSPV) projects. What are its financial outlay, capacity target and implementation period?", options:["₹5,070 crore, 5,000 MW and FY 2026-27 to FY 2030-31","₹5,700 crore, 5,000 MW and FY 2025-26 to FY 2029-30","₹5,070 crore, 3,000 MW and FY 2026-27 to FY 2031-32","₹4,070 crore, 5,500 MW and FY 2026-27 to FY 2030-31"], answer:0},
+
+{q:"Under the Pradhan Mantri Surya Sarovar Yojana (PM-SSY), what Central Financial Assistance (CFA) is available after commissioning of floating solar projects, along with support for feasibility studies?", options:["₹1 crore per MW after commissioning and up to ₹50 lakh per project for feasibility studies","₹50 lakh per MW after commissioning and up to ₹1 crore per project for feasibility studies","₹1 crore per MW before commissioning and up to ₹25 lakh per project for feasibility studies","₹2 crore per MW after commissioning and up to ₹50 lakh per project for feasibility studies"], answer:0},
+
+{q:"The Union Cabinet approved continuation of the Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) scheme for another five years. Which combination correctly states its period, total outlay and annual financial support per eligible farmer family?", options:["2026-27 to 2030-31; ₹3.15 lakh crore; ₹6,000 annually in three ₹2,000 instalments","2026-27 to 2031-32; ₹3.15 lakh crore; ₹8,000 annually in four ₹2,000 instalments","2025-26 to 2030-31; ₹2.15 lakh crore; ₹6,000 annually in three ₹2,000 instalments","2026-27 to 2030-31; ₹3.51 lakh crore; ₹10,000 annually in five ₹2,000 instalments"], answer:0},
+
+{q:"The Galvanizing Organic Bio-Agro Resources Dhan (GOBARdhan) scheme received Cabinet approval with a ₹23,731-crore budget for 10 years. Which of the following correctly identifies its implementation period and primary objective?", options:["FY 2027 to FY 2036 – transforming organic waste resources into clean energy and increasing domestic CBG production","FY 2026 to FY 2035 – promoting only agricultural composting and reducing fertiliser imports","FY 2027 to FY 2036 – developing solar parks from agricultural waste and increasing ethanol production","FY 2026 to FY 2030 – converting municipal waste exclusively into electricity"], answer:0},
+
+{q:"The CCEA approved a 135.87-km four-lane access-controlled highway project on the Guwahati–Tezpur corridor of National Highway (NH)-15 in Assam. Which organisation approved this project and what was its approximate cost?", options:["Cabinet Committee on Economic Affairs (CCEA) – ₹8,970 crore","Union Cabinet – ₹8,970 crore","Cabinet Committee on Infrastructure (CCI) – ₹9,780 crore","Ministry of Road Transport and Highways (MoRTH) – ₹7,597 crore"], answer:0},
+
+{q:"The GOBARdhan scheme, approved with a budget of ₹23,731 crore, is implemented by the Ministry of Petroleum and Natural Gas (MoPNG). What key production-related target does the scheme seek to achieve?", options:["Nearly 10-fold increase in domestic Compressed Biogas (CBG) production","Five-fold increase in domestic ethanol production","Nearly 10-fold increase in domestic solar power generation","Three-fold increase in domestic crude oil production"], answer:0},
+
+];
+
+
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1800;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
